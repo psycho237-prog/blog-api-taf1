@@ -55,10 +55,23 @@ Une interface Swagger interactive est disponible pour tester les points de termi
 - **PUT `/api/articles/:id`** : Modifier un article existant.
 - **DELETE `/api/articles/:id`** : Supprimer un article.
 
-## Codes de statut HTTP
-L'API utilise les codes HTTP standards comme demandé dans les consignes :
-- `200 OK` : Succès de la requête.
-- `201 Created` : Création réussie d'une ressource.
-- `400 Bad Request` : Erreur dans les données envoyées (ex: champ manquant).
-- `404 Not Found` : Ressource non trouvée.
-- `500 Internal Server Error` : Erreur interne du serveur.
+## Déploiement avec Docker
+
+Le projet inclut un `Dockerfile` permettant de lancer l'application dans un environnement conteneurisé.
+
+1. **Construire l'image** :
+   ```bash
+   docker build -t blog-api-taf .
+   ```
+2. **Lancer le conteneur** :
+   ```bash
+   docker run -p 3000:3000 blog-api-taf
+   ```
+
+L'application sera accessible de la même manière sur [http://localhost:3000](http://localhost:3000).
+
+## Auteur
+- **Nom** : ONANA GREGOIRE LEGRAND
+- **Matricule** : 24G2060
+- **Filière** : Informatique
+- **Niveau** : 2
