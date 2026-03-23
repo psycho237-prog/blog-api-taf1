@@ -18,6 +18,7 @@ exports.createArticle = (req, res) => {
 exports.getAllArticles = (req, res) => {
     const filters = {
         category: req.query.category,
+        author: req.query.author,
         date: req.query.date,
     };
 

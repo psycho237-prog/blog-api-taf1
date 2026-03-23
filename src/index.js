@@ -18,6 +18,9 @@ app.use(morgan('dev'));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
+// Serve static files (web interface)
+app.use(express.static(path.join(__dirname, 'public')));
+
 // Swagger setup
 const options = {
     definition: {
@@ -43,13 +46,14 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 // Routes
 app.use('/api/articles', articleRoutes);
 
-// Root endpoint redirect to docs
+// Root endpoint → Web interface
 app.get('/', (req, res) => {
-    res.redirect('/api-docs');
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Run server
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Web interface available at http://localhost:${PORT}`);
     console.log(`Swagger documentation available at http://localhost:${PORT}/api-docs`);
 });

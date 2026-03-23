@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const articleController = require('../controllers/articleController');
+const { validateCreate, validateUpdate, validateId } = require('../middleware/validateArticle');
 
 /**
  * @swagger
@@ -19,24 +20,40 @@ const articleController = require('../controllers/articleController');
  *           description: The auto-generated id of the article
  *         title:
  *           type: string
+ *           example: "Introduction à Node.js"
  *         content:
  *           type: string
+ *           example: "Node.js est un environnement d'exécution JavaScript côté serveur..."
  *         author:
  *           type: string
+ *           example: "Jean Dupont"
  *         category:
  *           type: string
+ *           example: "Technologie"
  *         tags:
  *           type: string
+ *           example: "nodejs, javascript, backend"
  *         date:
  *           type: string
  *           format: date-time
+ *     ValidationError:
+ *       type: object
+ *       properties:
+ *         error:
+ *           type: string
+ *           example: "Validation échouée"
+ *         details:
+ *           type: array
+ *           items:
+ *             type: string
+ *           example: ["Le champ title est obligatoire."]
  */
 
 /**
  * @swagger
  * /api/articles:
  *   post:
- *     summary: Create a new article
+ *     summary: Créer un nouvel article
  *     tags: [Articles]
  *     requestBody:
  *       required: true
@@ -44,32 +61,60 @@ const articleController = require('../controllers/articleController');
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/Article'
+ *           example:
+ *             title: "Mon premier article"
+ *             content: "Ceci est le contenu de mon article de blog."
+ *             author: "Alice Martin"
+ *             category: "Technologie"
+ *             tags: "node, express"
  *     responses:
  *       201:
- *         description: Article created
+ *         description: Article créé avec succès
  *       400:
- *         description: Invalid input
+ *         description: Données invalides
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationError'
+ *       500:
+ *         description: Erreur serveur
  */
-router.post('/', articleController.createArticle);
+router.post('/', validateCreate, articleController.createArticle);
 
 /**
  * @swagger
  * /api/articles:
  *   get:
- *     summary: Get all articles (or filtered)
+ *     summary: Récupérer tous les articles (avec filtres optionnels)
  *     tags: [Articles]
  *     parameters:
  *       - in: query
  *         name: category
  *         schema:
  *           type: string
+ *         description: Filtrer par catégorie
+ *       - in: query
+ *         name: author
+ *         schema:
+ *           type: string
+ *         description: Filtrer par auteur (recherche partielle)
  *       - in: query
  *         name: date
  *         schema:
  *           type: string
+ *           example: "2026-03-23"
+ *         description: Filtrer par date (format YYYY-MM-DD)
  *     responses:
  *       200:
- *         description: List of articles
+ *         description: Liste des articles
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Article'
+ *       500:
+ *         description: Erreur serveur
  */
 router.get('/', articleController.getAllArticles);
 
@@ -77,7 +122,7 @@ router.get('/', articleController.getAllArticles);
  * @swagger
  * /api/articles/search:
  *   get:
- *     summary: Search for articles by title or content
+ *     summary: Rechercher des articles par titre ou contenu
  *     tags: [Articles]
  *     parameters:
  *       - in: query
@@ -85,9 +130,20 @@ router.get('/', articleController.getAllArticles);
  *         required: true
  *         schema:
  *           type: string
+ *         description: Texte à rechercher dans le titre ou le contenu
  *     responses:
  *       200:
- *         description: List of matched articles
+ *         description: Liste des articles correspondants
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Article'
+ *       400:
+ *         description: Paramètre de recherche manquant
+ *       500:
+ *         description: Erreur serveur
  */
 router.get('/search', articleController.searchArticles);
 
@@ -95,7 +151,7 @@ router.get('/search', articleController.searchArticles);
  * @swagger
  * /api/articles/{id}:
  *   get:
- *     summary: Get a single article by ID
+ *     summary: Récupérer un article par son ID
  *     tags: [Articles]
  *     parameters:
  *       - in: path
@@ -103,19 +159,28 @@ router.get('/search', articleController.searchArticles);
  *         required: true
  *         schema:
  *           type: integer
+ *         description: ID de l'article
  *     responses:
  *       200:
- *         description: Article found
+ *         description: Article trouvé
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Article'
+ *       400:
+ *         description: ID invalide
  *       404:
- *         description: Not found
+ *         description: Article non trouvé
+ *       500:
+ *         description: Erreur serveur
  */
-router.get('/:id', articleController.getArticleById);
+router.get('/:id', validateId, articleController.getArticleById);
 
 /**
  * @swagger
  * /api/articles/{id}:
  *   put:
- *     summary: Update an article by ID
+ *     summary: Mettre à jour un article par son ID
  *     tags: [Articles]
  *     parameters:
  *       - in: path
@@ -123,6 +188,7 @@ router.get('/:id', articleController.getArticleById);
  *         required: true
  *         schema:
  *           type: integer
+ *         description: ID de l'article à modifier
  *     requestBody:
  *       required: true
  *       content:
@@ -131,17 +197,25 @@ router.get('/:id', articleController.getArticleById);
  *             $ref: '#/components/schemas/Article'
  *     responses:
  *       200:
- *         description: Article updated
+ *         description: Article mis à jour avec succès
+ *       400:
+ *         description: Données invalides ou ID invalide
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationError'
  *       404:
- *         description: Article not found
+ *         description: Article non trouvé
+ *       500:
+ *         description: Erreur serveur
  */
-router.put('/:id', articleController.updateArticle);
+router.put('/:id', validateId, validateUpdate, articleController.updateArticle);
 
 /**
  * @swagger
  * /api/articles/{id}:
  *   delete:
- *     summary: Delete an article by ID
+ *     summary: Supprimer un article par son ID
  *     tags: [Articles]
  *     parameters:
  *       - in: path
@@ -149,12 +223,17 @@ router.put('/:id', articleController.updateArticle);
  *         required: true
  *         schema:
  *           type: integer
+ *         description: ID de l'article à supprimer
  *     responses:
  *       200:
- *         description: Article deleted
+ *         description: Article supprimé avec succès
+ *       400:
+ *         description: ID invalide
  *       404:
- *         description: Not found
+ *         description: Article non trouvé
+ *       500:
+ *         description: Erreur serveur
  */
-router.delete('/:id', articleController.deleteArticle);
+router.delete('/:id', validateId, articleController.deleteArticle);
 
 module.exports = router;

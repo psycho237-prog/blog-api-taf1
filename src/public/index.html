@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog API – TAF 1 INF222</title>
+  <meta name="description" content="Interface web pour l'API Blog développée dans le cadre du TAF 1 INF222 – EC1 Développement Backend." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-card: #161b22;
+      --bg-input: #21262d;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-2: #3fb950;
+      --danger: #f85149;
+      --warning: #d29922;
+      --text: #e6edf3;
+      --text-muted: #848d97;
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), #bc8cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header-links { display: flex; gap: 1rem; align-items: center; }
+    .header-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+    .header-links a:hover { color: var(--text); }
+    .badge {
+      background: var(--accent);
+      color: #0d1117;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem 2rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #e6edf3, #58a6ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.8rem;
+    }
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 520px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
+    .stats {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar { display: flex; flex-direction: column; gap: 1.2rem; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #444c56; }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-title .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 0.8rem; }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+      font-weight: 500;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.55rem 0.8rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(88,166,255,0.12);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: var(--accent); color: #0d1117; }
+    .btn-success { background: var(--accent-2); color: #0d1117; }
+    .btn-danger  { background: var(--danger);  color: #fff; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: #444c56; }
+    .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.78rem; }
+    .btn-full { width: 100%; justify-content: center; }
+
+    /* ── SEARCH BAR ── */
+    .search-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .search-row input { flex: 1; }
+
+    /* ── ARTICLES LIST ── */
+    .articles-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .articles-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .articles-grid { display: flex; flex-direction: column; gap: 1rem; }
+
+    .article-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      animation: fadeIn 0.3s ease;
+    }
+    .article-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(88,166,255,0.08);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .article-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .article-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .article-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+    .chip {
+      font-size: 0.72rem;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-weight: 500;
+    }
+    .chip-cat   { background: rgba(88,166,255,0.15); color: var(--accent); }
+    .chip-author{ background: rgba(63,185,80,0.15);  color: var(--accent-2); }
+    .chip-date  { background: rgba(132,141,151,0.15); color: var(--text-muted); }
+    .chip-tag   { background: rgba(188,140,255,0.15); color: #bc8cff; }
+    .article-content {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 0.8rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .article-actions { display: flex; gap: 0.5rem; }
+
+    /* ── TOAST ── */
+    #toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      z-index: 999;
+    }
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1.2rem;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+      animation: slideIn 0.3s ease;
+      max-width: 320px;
+    }
+    .toast.success { border-left: 4px solid var(--accent-2); }
+    .toast.error   { border-left: 4px solid var(--danger); }
+    .toast.info    { border-left: 4px solid var(--accent); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      width: min(520px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.25s ease;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.4rem;
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 0.8rem; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ── LOADING ── */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── FILTER PILLS ── */
+    .filter-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(88,166,255,0.12);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.3);
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .filter-pill button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0;
+      line-height: 1;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { order: 2; }
+      .main-content { order: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📝 Blog API</div>
+  <div class="header-links">
+    <a href="/api-docs" target="_blank">Swagger UI</a>
+    <a href="/api/articles" target="_blank">JSON API</a>
+    <span class="badge">TAF 1 – INF222</span>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Gestion du Blog API</h1>
+  <p>Interface pour créer, lire, modifier et supprimer des articles via l'API REST Node.js + SQLite.</p>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val" id="stat-total">–</div>
+      <div class="stat-label">Articles</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-cats">–</div>
+      <div class="stat-label">Catégories</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-authors">–</div>
+      <div class="stat-label">Auteurs</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+
+    <!-- Create Article -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Créer un article</div>
+      <form id="create-form">
+        <div class="form-group">
+          <label for="c-title">Titre *</label>
+          <input id="c-title" type="text" placeholder="Mon article..." required />
+        </div>
+        <div class="form-group">
+          <label for="c-author">Auteur *</label>
+          <input id="c-author" type="text" placeholder="Jean Dupont" required />
+        </div>
+        <div class="form-group">
+          <label for="c-category">Catégorie *</label>
+          <input id="c-category" type="text" placeholder="Technologie" required list="cat-list"/>
+          <datalist id="cat-list"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="c-tags">Tags</label>
+          <input id="c-tags" type="text" placeholder="node, api, rest" />
+        </div>
+        <div class="form-group">
+          <label for="c-content">Contenu *</label>
+          <textarea id="c-content" placeholder="Rédigez votre article ici..." required></textarea>
+        </div>
+        <button id="create-btn" type="submit" class="btn btn-primary btn-full">+ Publier l'article</button>
+      </form>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--accent-2)"></span> Recherche & Filtres</div>
+      <div class="form-group">
+        <label for="f-search">Recherche textuelle</label>
+        <div class="search-row">
+          <input id="f-search" type="text" placeholder="Mot-clé..." />
+          <button class="btn btn-ghost" onclick="applySearch()" title="Rechercher">🔍</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="f-category">Catégorie</label>
+        <input id="f-category" type="text" placeholder="Technologie" />
+      </div>
+      <div class="form-group">
+        <label for="f-author">Auteur</label>
+        <input id="f-author" type="text" placeholder="Jean..." />
+      </div>
+      <div class="form-group">
+        <label for="f-date">Date (YYYY-MM-DD)</label>
+        <input id="f-date" type="date" />
+      </div>
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn btn-success btn-full" onclick="applyFilters()">Filtrer</button>
+        <button class="btn btn-ghost" onclick="clearFilters()" title="Réinitialiser">✕</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main-content">
+    <div class="articles-header">
+      <div class="articles-title" id="list-title">Tous les articles</div>
+      <button class="btn btn-ghost btn-sm" onclick="loadArticles()">↻ Rafraîchir</button>
+    </div>
+    <div id="filter-pills" class="filter-pills"></div>
+    <div id="articles-grid" class="articles-grid">
+      <div class="empty-state">
+        <div class="icon"><div class="spinner"></div></div>
+        <p>Chargement...</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══ EDIT MODAL ══ -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Modifier l'article</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <form id="edit-form">
+      <input type="hidden" id="e-id" />
+      <div class="form-group">
+        <label for="e-title">Titre *</label>
+        <input id="e-title" type="text" required />
+      </div>
+      <div class="form-group">
+        <label for="e-author">Auteur *</label>
+        <input id="e-author" type="text" required />
+      </div>
+      <div class="form-group">
+        <label for="e-category">Catégorie *</label>
+        <input id="e-category" type="text" required />
+      </div>
+      <div class="form-group">
+        <label for="e-tags">Tags</label>
+        <input id="e-tags" type="text" />
+      </div>
+      <div class="form-group">
+        <label for="e-content">Contenu *</label>
+        <textarea id="e-content" style="min-height:120px;" required></textarea>
+      </div>
+      <div style="display:flex;gap:0.8rem;margin-top:1rem;">
+        <button type="submit" class="btn btn-primary btn-full">Enregistrer</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══ TOAST CONTAINER ══ -->
+<div id="toast-container"></div>
+
+<script>
+  const API = '/api/articles';
+  let currentMode = 'all';   // 'all' | 'filtered' | 'search'
+  let activeFilters = {};
+  let activeSearch = '';
+
+  // ── UTILS ──────────────────────────────────────────────────────────
+  function toast(msg, type = 'info') {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.4s'; setTimeout(() => t.remove(), 400); }, 3500);
+  }
+
+  function fmt(dateStr) {
+    if (!dateStr) return '–';
+    return new Date(dateStr).toLocaleDateString('fr-FR', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function escHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+
+  // ── STATS ──────────────────────────────────────────────────────────
+  async function updateStats() {
+    try {
+      const res = await fetch(API);
+      const arts = await res.json();
+      document.getElementById('stat-total').textContent = arts.length;
+      const cats = new Set(arts.map(a => a.category).filter(Boolean));
+      const authors = new Set(arts.map(a => a.author).filter(Boolean));
+      document.getElementById('stat-cats').textContent = cats.size;
+      document.getElementById('stat-authors').textContent = authors.size;
+
+      // Populate datalist for categories
+      const dl = document.getElementById('cat-list');
+      dl.innerHTML = [...cats].map(c => `<option value="${escHtml(c)}">`).join('');
+    } catch {}
+  }
+
+  // ── RENDER ARTICLES ────────────────────────────────────────────────
+  function renderArticles(arts) {
+    const grid = document.getElementById('articles-grid');
+    if (!arts || arts.length === 0) {
+      grid.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Aucun article trouvé.</p></div>`;
+      return;
+    }
+    grid.innerHTML = arts.map(a => `
+      <div class="article-card" id="article-${a.id}">
+        <div class="article-top">
+          <div class="article-title">${escHtml(a.title)}</div>
+          <span style="color:var(--text-muted);font-size:0.78rem;white-space:nowrap">#${a.id}</span>
+        </div>
+        <div class="article-meta">
+          ${a.category ? `<span class="chip chip-cat">📁 ${escHtml(a.category)}</span>` : ''}
+          ${a.author   ? `<span class="chip chip-author">✍️ ${escHtml(a.author)}</span>` : ''}
+          ${a.date     ? `<span class="chip chip-date">🗓 ${fmt(a.date)}</span>` : ''}
+          ${a.tags ? a.tags.split(',').map(t => `<span class="chip chip-tag">#${escHtml(t.trim())}</span>`).join('') : ''}
+        </div>
+        <div class="article-content">${escHtml(a.content)}</div>
+        <div class="article-actions">
+          <button class="btn btn-ghost btn-sm" onclick="openEdit(${a.id})">✏️ Modifier</button>
+          <button class="btn btn-danger  btn-sm" onclick="deleteArticle(${a.id})">🗑 Supprimer</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── LOAD ───────────────────────────────────────────────────────────
+  async function loadArticles() {
+    const grid = document.getElementById('articles-grid');
+    grid.innerHTML = `<div class="empty-state"><div class="icon"><div class="spinner"></div></div><p>Chargement...</p></div>`;
+    document.getElementById('list-title').textContent = 'Tous les articles';
+    document.getElementById('filter-pills').innerHTML = '';
+    activeFilters = {};
+    activeSearch = '';
+    currentMode = 'all';
+
+    try {
+      const res = await fetch(API);
+      const arts = await res.json();
+      renderArticles(arts);
+      updateStats();
+    } catch (e) {
+      toast('Erreur de connexion à l\'API', 'error');
+      grid.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Impossible de joindre l'API.<br>Vérifiez que le serveur tourne.</p></div>`;
+    }
+  }
+
+  // ── FILTERS ────────────────────────────────────────────────────────
+  async function applyFilters() {
+    const category = document.getElementById('f-category').value.trim();
+    const author   = document.getElementById('f-author').value.trim();
+    const date     = document.getElementById('f-date').value.trim();
+
+    const params = new URLSearchParams();
+    if (category) params.set('category', category);
+    if (author)   params.set('author', author);
+    if (date)     params.set('date', date);
+
+    activeFilters = { category, author, date };
+    activeSearch = '';
+    currentMode = 'filtered';
+
+    const pills = document.getElementById('filter-pills');
+    pills.innerHTML = '';
+    if (category) pills.innerHTML += pillHtml('Catégorie: ' + category, () => { document.getElementById('f-category').value = ''; applyFilters(); });
+    if (author)   pills.innerHTML += pillHtml('Auteur: '    + author,   () => { document.getElementById('f-author').value = '';   applyFilters(); });
+    if (date)     pills.innerHTML += pillHtml('Date: '      + date,     () => { document.getElementById('f-date').value = '';     applyFilters(); });
+
+    document.getElementById('list-title').textContent = 'Résultats filtrés';
+
+    const grid = document.getElementById('articles-grid');
+    grid.innerHTML = `<div class="empty-state"><div class="icon"><div class="spinner"></div></div></div>`;
+
+    try {
+      const res = await fetch(`${API}?${params.toString()}`);
+      renderArticles(await res.json());
+    } catch { toast('Erreur lors du filtrage', 'error'); }
+  }
+
+  function pillHtml(label, onRemove) {
+    const id = 'pill-' + Math.random().toString(36).slice(2);
+    setTimeout(() => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', onRemove);
+    }, 50);
+    return `<span class="filter-pill">${escHtml(label)}<button id="${id}">✕</button></span>`;
+  }
+
+  async function applySearch() {
+    const q = document.getElementById('f-search').value.trim();
+    if (!q) { loadArticles(); return; }
+    activeSearch = q;
+    currentMode = 'search';
+
+    const pills = document.getElementById('filter-pills');
+    pills.innerHTML = pillHtml('Recherche: ' + q, () => { document.getElementById('f-search').value = ''; loadArticles(); });
+    document.getElementById('list-title').textContent = `Résultats pour "${q}"`;
+
+    const grid = document.getElementById('articles-grid');
+    grid.innerHTML = `<div class="empty-state"><div class="icon"><div class="spinner"></div></div></div>`;
+    try {
+      const res = await fetch(`${API}/search?query=${encodeURIComponent(q)}`);
+      renderArticles(await res.json());
+    } catch { toast('Erreur lors de la recherche', 'error'); }
+  }
+
+  function clearFilters() {
+    document.getElementById('f-category').value = '';
+    document.getElementById('f-author').value = '';
+    document.getElementById('f-date').value = '';
+    document.getElementById('f-search').value = '';
+    loadArticles();
+  }
+
+  // ── CREATE ─────────────────────────────────────────────────────────
+  document.getElementById('create-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('create-btn');
+    btn.disabled = true; btn.textContent = 'Publication...';
+
+    const body = {
+      title:    document.getElementById('c-title').value.trim(),
+      author:   document.getElementById('c-author').value.trim(),
+      category: document.getElementById('c-category').value.trim(),
+      tags:     document.getElementById('c-tags').value.trim(),
+      content:  document.getElementById('c-content').value.trim(),
+    };
+
+    try {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast((data.details || [data.error]).join(' | '), 'error');
+      } else {
+        toast('Article publié avec succès !', 'success');
+        e.target.reset();
+        loadArticles();
+      }
+    } catch { toast('Erreur réseau', 'error'); }
+
+    btn.disabled = false; btn.textContent = '+ Publier l\'article';
+  });
+
+  // ── EDIT ───────────────────────────────────────────────────────────
+  async function openEdit(id) {
+    try {
+      const res = await fetch(`${API}/${id}`);
+      if (!res.ok) { toast('Article introuvable', 'error'); return; }
+      const a = await res.json();
+      document.getElementById('e-id').value = a.id;
+      document.getElementById('e-title').value   = a.title   || '';
+      document.getElementById('e-author').value  = a.author  || '';
+      document.getElementById('e-category').value= a.category|| '';
+      document.getElementById('e-tags').value    = a.tags    || '';
+      document.getElementById('e-content').value = a.content || '';
+      document.getElementById('edit-modal').classList.add('open');
+    } catch { toast('Erreur lors du chargement', 'error'); }
+  }
+
+  function closeModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+
+  document.getElementById('edit-modal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  document.getElementById('edit-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('e-id').value;
+    const body = {
+      title:    document.getElementById('e-title').value.trim(),
+      author:   document.getElementById('e-author').value.trim(),
+      category: document.getElementById('e-category').value.trim(),
+      tags:     document.getElementById('e-tags').value.trim(),
+      content:  document.getElementById('e-content').value.trim(),
+    };
+    try {
+      const res = await fetch(`${API}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast((data.details || [data.error]).join(' | '), 'error');
+      } else {
+        toast('Article mis à jour !', 'success');
+        closeModal();
+        loadArticles();
+      }
+    } catch { toast('Erreur réseau', 'error'); }
+  });
+
+  // ── DELETE ─────────────────────────────────────────────────────────
+  async function deleteArticle(id) {
+    if (!confirm(`Supprimer l'article #${id} ? Cette action est irréversible.`)) return;
+    try {
+      const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        toast('Article supprimé.', 'info');
+        loadArticles();
+      } else {
+        const data = await res.json();
+        toast(data.error || 'Erreur lors de la suppression', 'error');
+      }
+    } catch { toast('Erreur réseau', 'error'); }
+  }
+
+  // ── SEARCH ON ENTER ────────────────────────────────────────────────
+  document.getElementById('f-search').addEventListener('keydown', e => {
+    if (e.key === 'Enter') applySearch();
+  });
+
+  // ── INIT ───────────────────────────────────────────────────────────
+  loadArticles();
+</script>
+</body>
+</html>

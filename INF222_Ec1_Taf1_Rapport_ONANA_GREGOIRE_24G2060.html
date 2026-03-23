@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>RAPPORT TECHNIQUE TAF 1 - ONANA GREGOIRE LEGRAND</title>
+    <style>
+        @page { margin: 1.5cm; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.6; color: #1e293b; margin: 0; padding: 0; }
+        .container { width: 100%; max-width: 750px; margin: 0 auto; padding: 20px; }
+        header { text-align: center; border-bottom: 3px solid #1e40af; padding-bottom: 20px; margin-bottom: 30px; }
+        h1 { color: #1e40af; font-size: 24pt; margin: 0; text-transform: uppercase; }
+        .subtitle { color: #475569; font-size: 13pt; margin-top: 5px; font-weight: bold; }
+        
+        .info-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; border: 2px solid #cbd5e1; }
+        .info-table td { border: 1px solid #cbd5e1; padding: 12px; width: 50%; background: #f8fafc; }
+        
+        nav { background: #f1f5f9; padding: 15px; margin-bottom: 30px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        h2 { border-bottom: 4px solid #1e40af; color: #1e40af; padding-bottom: 8px; font-size: 18pt; margin-top: 40px; page-break-before: always; }
+        h2.intro { page-break-before: auto; }
+        h3 { color: #1e3a8a; font-size: 14pt; margin-top: 25px; margin-bottom: 12px; border-left: 6px solid #1e40af; padding-left: 15px; background: #f1f5f9; padding-top: 5px; padding-bottom: 5px; }
+        
+        .step-block { margin-bottom: 50px; }
+        .step-text { text-align: justify; margin-bottom: 20px; }
+        .step-text p { margin-bottom: 15px; }
+        
+        .screenshot-container { text-align: center; margin-top: 20px; }
+        .screenshot { width: 100%; max-width: 700px; border: 2px solid #cbd5e1; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .caption { font-size: 9pt; font-style: italic; color: #64748b; margin-top: 10px; display: block; border-top: 1px solid #e2e8f0; padding-top: 5px; }
+        
+        .technical-details { background: #fdfdfd; border: 1px dashed #1e40af; padding: 15px; border-radius: 8px; margin: 15px 0; font-size: 10pt; }
+        .technical-details b { color: #1e40af; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .api-specs { background: #1e3a8a; color: #fff; padding: 25px; border-radius: 10px; margin: 25px 0; }
+        .api-specs h4 { margin-top: 0; color: #fbbf24; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px; }
+        .api-specs ul { padding-left: 20px; margin-bottom: 0; }
+        .api-specs li { margin-bottom: 8px; }
+
+        .docker-section { background: #0db7ed22; border: 2px solid #0db7ed; padding: 20px; border-radius: 10px; margin: 25px 0; }
+        .docker-section b { color: #0db7ed; font-size: 12pt; display: block; margin-bottom: 10px; }
+
+        .footer { text-align: center; font-size: 10pt; color: #64748b; border-top: 2px solid #1e40af; margin-top: 60px; padding-top: 20px; }
+        
+        a { color: #1e40af; text-decoration: none; font-weight: bold; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>RAPPORT TECHNIQUE TAF 1</h1>
+            <p class="subtitle">UE : INF222 – Développement Backend (EC1) : Programmation Web</p>
+        </header>
+
+        <table class="info-table">
+            <tr>
+                <td><b>Nom :</b> ONANA GREGOIRE LEGRAND</td>
+                <td><b>Matricule :</b> 24G2060</td>
+            </tr>
+            <tr>
+                <td><b>Filière :</b> Informatique</td>
+                <td><b>Niveau :</b> 2</td>
+            </tr>
+            <tr>
+                <td><b>Date de soumission :</b> 23 Mars 2026</td>
+                <td><b>Repository :</b> <a href="https://github.com/psycho237-prog/blog-api-taf1">GitHub Repo</a></td>
+            </tr>
+        </table>
+
+        <nav>
+            <b>TABLE DES MATIÈRES :</b> &nbsp; 
+            1. <a href="#intro">Introduction</a> &nbsp;|&nbsp; 
+            2. <a href="#partie1">Utilisation CleeRoute</a> &nbsp;|&nbsp; 
+            3. <a href="#partie2">Backend & Docker</a> &nbsp;|&nbsp; 
+            4. <a href="#partie3">Analyse Critique</a> &nbsp;|&nbsp; 
+            5. <a href="#concl">Conclusion</a>
+        </nav>
+
+        <section id="intro">
+            <h2 class="intro">1. Introduction</h2>
+            <p>Ce rapport technique détaille les étapes de réalisation du TAF 1. L'objectif était double : explorer les capacités des plateformes d'IA génératives comme **CleeRoute** pour structurer un apprentissage continu, et mettre en œuvre une solution backend industrielle. Ce projet comprend le développement d'une **API REST** de blog sous **Node.js** avec une persistance de données pilotée par **SQLite3**, le tout encapsulé dans un environnement **Docker** pour une portabilité totale.</p>
+        </section>
+
+        <section id="partie1">
+            <h2>2. Partie 1 : Utilisation approfondie de CleeRoute</h2>
+            
+            <div class="step-block">
+                <h3>Étape 1 : Création du compte et Protocole SMTP</h3>
+                <div class="step-text">
+                    <p>La première phase a consisté à initialiser mon profil utilisateur de manière sécurisée. La validation par lien SMTP est essentielle pour prévenir le spam et garantir l'intégrité des bases de données de CleeRoute. Sans cette étape, les algorithmes de personnalisation (Personalized Learning Paths) ne peuvent être activés.</p>
+                    <div class="technical-details">
+                        <b>Détails Techniques :</b> Envoi d'un token via le protocole SMTP (Simple Mail Transfer Protocol), validation asynchrone côté client et synchronisation avec le compte Firebase/Auth de la plateforme.
+                    </div>
+                </div>
+                <div class="screenshot-container">
+                    <img src="cleeroute/Screenshot_20260323_104856.png" class="screenshot" />
+                    <p class="caption">Figure 1 : Interface de vérification du compte via email</p>
+                </div>
+            </div>
+
+            <div class="step-block">
+                <h3>Étape 2 & 3 : Analyse NLP et Configuration des Buts</h3>
+                <div class="step-text">
+                    <p>J'ai utilisé le moteur de recherche sémantique de CleeRoute pour cibler une stack spécifique : **Node.js, Express et SQLite**. Le moteur NLP (Natural Language Processing) de l'IA analyse l'intention de l'étudiant pour transformer une recherche textuelle en un graphe de compétences (Knowledge Graph) ordonné.</p>
+                    <div class="technical-details">
+                        <b>Détails Techniques :</b> Utilisation de word embeddings pour mapper les requêtes utilisateur aux modules techniques disponibles en base de données SQL/NoSQL.
+                    </div>
+                </div>
+                <div class="screenshot-container">
+                    <img src="cleeroute/Screenshot_20260323_105857.png" class="screenshot" />
+                    <p class="caption">Figure 2 : Identification des thématiques de développement Backend</p>
+                </div>
+            </div>
+
+            <div class="step-block">
+                <h3>Étape 4 & 5 : Génération de Parcours et Gestion Modulaire</h3>
+                <div class="step-text">
+                    <p>Le système a généré un "Learning Path" structuré. Chaque module est conçu comme une unité atomique d'apprentissage intégrant des métadonnées temporelles et des ressources indexées par ID provenant de l'API YouTube. Cette segmentation permet un suivi de progression en temps réel via des webhooks internes.</p>
+                    <div class="technical-details">
+                        <b>Détails Techniques :</b> Architecture micro-learning basée sur des graphes de dépendances (un module A doit être validé avant le module B).
+                    </div>
+                </div>
+                <div class="screenshot-container">
+                    <img src="cleeroute/Screenshot_20260323_110206.png" class="screenshot" />
+                    <p class="caption">Figure 3 : Dashboard du parcours de formation structuré</p>
+                </div>
+            </div>
+
+            <div class="step-block">
+                <h3>Étape 7 : Interaction Technique avec le LLM Assistant</h3>
+                <div class="step-text">
+                    <p>J'ai sollicité l'assistant IA pour clarifier le concept de **gestion de la concurrence** lors des transactions SQLite. L'assistance a fourni des explications précises sur les modes `IMMEDIATE` et `EXCLUSIVE` des transactions, critiques pour éviter les verrous de base de données dans un serveur Express asynchrone.</p>
+                    <div class="technical-details">
+                        <b>Détails Techniques :</b> Interaction avec un Large Language Model (LLM) optimisé pour le code (type GPT-4 ou Claude-3) via une interface de chat asynchrone.
+                    </div>
+                </div>
+                <div class="screenshot-container">
+                    <img src="cleeroute/Screenshot_20260323_110418.png" class="screenshot" />
+                    <p class="caption">Figure 4 : Échanges techniques sur les transactions atomiques SQL dans Node.js</p>
+                </div>
+            </div>
+
+            <div class="step-block">
+                <h3>Étape 8 : Quiz Evaluation et Métriques de Réussite</h3>
+                <div class="step-text">
+                    <p>La validation finale s'effectue par un quiz dynamique. Les questions portent sur les verbes HTTP (GET, POST, PUT, DELETE) et la manipulation des middlewares Express. Ce système de boucle de rétroaction (feedback loop) est essentiel pour valider l'acquisition des compétences techniques.</p>
+                    <div class="technical-details">
+                        <b>Détails Techniques :</b> Système d'interrogation basé sur des templates de questions stockés en JSON, avec validation côté serveur pour empêcher la triche (client-side bypass).
+                    </div>
+                </div>
+                <div class="screenshot-container">
+                    <img src="cleeroute/Screenshot_20260323_111248.png" class="screenshot" />
+                    <p class="caption">Figure 5 : Interface d'évaluation des acquis par quiz interactif</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="partie2">
+            <h2>3. Partie 2 : Développement Backend et Conteneurisation</h2>
+            <p>Le projet a été développé en respectant les bonnes pratiques du développement logiciel moderne (Clean Architecture, Validation, Documentation).</p>
+            
+            <div class="api-specs">
+                <h4>Spécifications de l'API Blog</h4>
+                <ul>
+                    <li><strong>Architecture :</strong> Express.js avec séparation claire entre Modèles, Contrôleurs et Routes.</li>
+                    <li><strong>Persistance :</strong> Database SQLite3 gérée avec le driver natif <code>sqlite3</code> pour garantir des transactions stables.</li>
+                    <li><strong>Documentation :</strong> Swagger UI accessible en local sur <code>/api-docs</code> via OpenAPI 3.0.</li>
+                    <li><strong>Validation :</strong> Middleware personnalisé pour la vérification des champs obligatoires (Payload validation).</li>
+                </ul>
+            </div>
+
+            <div class="docker-section">
+                <b>🐳 Environnement Docker & Déploiement</b>
+                <p>L'application n'est pas seulement un script Node.js, elle est entièrement conteneurisée. L'image Docker a été configurée pour encapsuler toutes les dépendances, incluant la base de données SQLight persistante via un volume Docker.</p>
+                <div class="technical-details">
+                    <b>Configuration Docker :</b>
+                    <ul>
+                        <li><code>Dockerfile</code> : Utilise <code>node:20-alpine</code> (image légère et sécurisée).</li>
+                        <li><code>.dockerignore</code> : Exclut les dossiers <code>node_modules</code> et les logs pour optimiser la taille des couches de l'image.</li>
+                    </ul>
+                </div>
+                <p><strong>Lien GitHub :</strong> <a href="https://github.com/psycho237-prog/blog-api-taf1">https://github.com/psycho237-prog/blog-api-taf1</a></p>
+            </div>
+        </section>
+
+        <section id="partie3">
+            <h2>4. Partie 3 : Analyse Critique Technique</h2>
+            <div class="step-text">
+                <p>L'utilisation de CleeRoute au cours de ce projet a permis d'identifier des opportunités d'amélioration architecturale majeure.</p>
+                
+                <table class="info-table">
+                    <tr>
+                        <td style="background: #fef2f2; border-left: 5px solid #ef4444;">
+                            <b style="color: #ef4444;">Points Faibles et Limitations :</b>
+                            <ul>
+                                <li><strong>Ergonomie Complexe :</strong> L'interface utilisateur souffre d'une surcharge cognitive. La navigation vers les cours passés est peu intuitive.</li>
+                                <li><strong>Quota LLM Restrictif :</strong> La limite de 3 interactions gratuites par jour est insuffisante pour un environnement de R&D ou un apprentissage intensif.</li>
+                                <li><strong>Pagination Quiz :</strong> Absence de navigation matricielle (grille de questions) pour revenir sur des erreurs passées dans le quiz.</li>
+                            </ul>
+                        </td>
+                        <td style="background: #f0fdf4; border-left: 5px solid #22c55e;">
+                            <b style="color: #22c55e;">Recommandations :</b>
+                            <p>Intégrer une interface orientée "Developer Experience" (DX), augmenter les quotas pour les adresses mails institutionnelles et fluidifier le passage des quiz.</p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <section id="concl">
+            <h2>5. Conclusion</h2>
+            <p>Le TAF 1 a été concluant tant sur le plan technique que méthodologique. La réalisation de l'API de blog conteneurisée avec Docker et la documentation Swagger démontre une capacité à livrer un logiciel prêt pour la production (Production-Ready). CleeRoute, malgré ses limitations de quota, s'avère être un catalyseur efficace pour structurer les thématiques complexes du développement backend.</p>
+        </section>
+
+        <div class="footer">
+            Rapport TAF 1 - Onana Gregoire Legrand - Matricule : 24G2060 - Filière : Informatique - Niveau : 2 - Mars 2026
+        </div>
+    </div>
+</body>
+</html>

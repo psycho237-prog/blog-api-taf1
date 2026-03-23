@@ -8,6 +8,10 @@ const Article = {
             query += ' AND category = ?';
             params.push(filters.category);
         }
+        if (filters.author) {
+            query += ' AND author LIKE ?';
+            params.push(`%${filters.author}%`);
+        }
         if (filters.date) {
             query += ' AND date LIKE ?';
             params.push(`${filters.date}%`);
